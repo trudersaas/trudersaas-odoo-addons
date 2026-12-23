@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_truder_saas_master_sync" model="ir.cron">
+        <field name="name">Truder SaaS: Auto Sync Camera Attendance, Daily Leaves, Hourly Excuses &amp; Branches</field>
+        <field name="model_id" ref="model_truder_config"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_run_scheduled_sync()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

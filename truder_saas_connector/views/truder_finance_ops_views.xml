@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==================== 1. السلف والقروض المالية ==================== -->
+    <record id="view_truder_loan_list" model="ir.ui.view">
+        <field name="name">truder.loan.tree</field>
+        <field name="model">truder.loan</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'paid'" decoration-info="state == 'approved'" decoration-warning="state == 'pending' or state == 'pending_signature'" decoration-muted="state == 'rejected'">
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="company_id" column_invisible="1"/>
+                <field name="transaction_date"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="department_id" optional="show"/>
+                <field name="loan_type" widget="badge" decoration-info="loan_type == 'loan'" decoration-success="loan_type == 'bonus'" decoration-warning="loan_type == 'repayment'"/>
+                <field name="amount" sum="إجمالي المبالغ"/>
+                <field name="monthly_installment" sum="إجمالي الأقساط" optional="show"/>
+                <field name="paid_amount" sum="إجمالي المسدد"/>
+                <field name="remaining_amount" sum="إجمالي المتبقي"/>
+                <field name="progress_rate" widget="progressbar" optional="show"/>
+                <field name="has_signature" string="توقيع الموظف"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved' or state == 'paid'" decoration-warning="state == 'pending' or state == 'pending_signature'" decoration-danger="state == 'rejected'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_truder_loan_form" model="ir.ui.view">
+        <field name="name">truder.loan.form</field>
+        <field name="model">truder.loan</field>
+        <field name="arch" type="xml">
+            <form string="سلفة / معاملة مالية للموظف — Truder SaaS">
+                <header>
+                    <button name="action_approve_loan" type="object" string="✅ اعتماد السلفة" class="oe_highlight" invisible="state in ('approved', 'paid')"/>
+                    <button name="action_mark_loan_paid" type="object" string="💵 تسجيل سداد كامل" class="btn-success" invisible="state == 'paid'"/>
+                    <button name="action_reject_loan" type="object" string="❌ رفض الطلب" class="btn-danger" invisible="state in ('rejected', 'paid')"/>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة حية" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,pending_signature,approved,paid"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="has_signature" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="employee_id" string="الموظف المستفيد"/>
+                        <h1><field name="employee_id" placeholder="اختر الموظف..."/></h1>
+                    </div>
+                    <group>
+                        <group string="📋 بيانات السلفة والمعاملة">
+                            <field name="loan_type" widget="radio"/>
+                            <field name="transaction_date"/>
+                            <field name="department_id"/>
+                            <field name="external_id"/>
+                        </group>
+                        <group string="💰 الهيكلة المالية وخطة الاستقطاع">
+                            <field name="amount"/>
+                            <field name="monthly_installment"/>
+                            <field name="installments_count"/>
+                            <field name="paid_amount"/>
+                            <field name="remaining_amount"/>
+                            <field name="progress_rate" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <group string="📝 سبب الطلب والتفاصيل">
+                        <field name="reason" nolabel="1" placeholder="اكتب سبب السلفة أو شروط الاستقطاع الشهري..."/>
+                    </group>
+                    <group string="✍️ التوقيع الإلكتروني الموثق من جوال الموظف" invisible="not has_signature">
+                        <field name="signature_image" widget="image" options="{'size': [260, 110]}" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_truder_loan_search" model="ir.ui.view">
+        <field name="name">truder.loan.search</field>
+        <field name="model">truder.loan</field>
+        <field name="arch" type="xml">
+            <search string="بحث في السلف والقروض">
+                <field name="employee_id"/>
+                <field name="reason"/>
+                <filter name="flt_active_loans" string="سلف قائمة ومعتمدة" domain="[('state', 'in', ['approved', 'pending_signature'])]"/>
+                <filter name="flt_pending_loans" string="بانتظار الاعتماد" domain="[('state', '=', 'pending')]"/>
+                <filter name="flt_paid_loans" string="مسددة بالكامل" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="grp_loan_emp" string="تجميع حسب الموظف" context="{'group_by': 'employee_id'}"/>
+                <filter name="grp_loan_type" string="تجميع حسب النوع" context="{'group_by': 'loan_type'}"/>
+                <filter name="grp_loan_state" string="تجميع حسب الحالة" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_truder_loan" model="ir.actions.act_window">
+        <field name="name">💰 السلف والقروض المالية</field>
+        <field name="res_model">truder.loan</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ==================== 2. العهد العينية والأصول ==================== -->
+    <record id="view_truder_custody_asset_list" model="ir.ui.view">
+        <field name="name">truder.custody.asset.tree</field>
+        <field name="model">truder.custody.asset</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'assigned'" decoration-muted="state == 'returned'">
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="company_id" column_invisible="1"/>
+                <field name="assigned_date"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="asset_name"/>
+                <field name="category" widget="badge" decoration-info="1"/>
+                <field name="serial_number"/>
+                <field name="purchase_price" sum="إجمالي قيمة الأصول" optional="show"/>
+                <field name="returned_date" optional="show"/>
+                <field name="has_signature" string="توقيع الاستلام"/>
+                <field name="state" widget="badge" decoration-success="state == 'assigned'" decoration-warning="state == 'returned'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_truder_custody_asset_form" model="ir.ui.view">
+        <field name="name">truder.custody.asset.form</field>
+        <field name="model">truder.custody.asset</field>
+        <field name="arch" type="xml">
+            <form string="سجل عهدة عينية وأصل تشغيلي — Truder SaaS">
+                <header>
+                    <button name="action_return_and_clear_custody" type="object" string="🔓 إخلاء واسترداد العهدة للمستودع" class="oe_highlight" invisible="state == 'returned'"/>
+                    <button name="action_assign_custody" type="object" string="📦 إعادة تسليم وتفعيل العهدة" class="btn-secondary" invisible="state == 'assigned'"/>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة حية" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="assigned,returned"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="has_signature" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="asset_name" string="الأصل / العهدة المسلمة"/>
+                        <h1><field name="asset_name" placeholder="مثال: سيارة ميدانية هايلوكس 2026 / لابتوب MacBook Pro"/></h1>
+                    </div>
+                    <group>
+                        <group string="👤 الموظف المستلم والتواريخ">
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="assigned_date"/>
+                            <field name="returned_date" invisible="state == 'assigned'"/>
+                        </group>
+                        <group string="🏷️ بيانات وهوية الأصل">
+                            <field name="category" placeholder="مركبات / أجهزة حاسب / جوالات / معدات"/>
+                            <field name="serial_number" placeholder="رقم الهيكل / اللوحة / الرقم التسلسلي S/N"/>
+                            <field name="purchase_price"/>
+                            <field name="external_id"/>
+                        </group>
+                    </group>
+                    <group string="📋 محضر التسليم وحالة الأصل">
+                        <field name="notes" nolabel="1" placeholder="تفاصيل حالة الأصل عند التسليم أو ملاحظات الفحص عند الإخلاء..."/>
+                    </group>
+                    <group string="✍️ توقيع استلام العهدة الموثق من جوال الموظف" invisible="not has_signature">
+                        <field name="signature_image" widget="image" options="{'size': [260, 110]}" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_truder_custody_asset_search" model="ir.ui.view">
+        <field name="name">truder.custody.asset.search</field>
+        <field name="model">truder.custody.asset</field>
+        <field name="arch" type="xml">
+            <search string="بحث في العهد العينية">
+                <field name="asset_name"/>
+                <field name="serial_number"/>
+                <field name="employee_id"/>
+                <filter name="flt_cust_active" string="في عهدة الموظفين حالياً" domain="[('state', '=', 'assigned')]"/>
+                <filter name="flt_cust_returned" string="مستردة ومخلاة" domain="[('state', '=', 'returned')]"/>
+                <separator/>
+                <filter name="grp_cust_emp" string="تجميع حسب الموظف" context="{'group_by': 'employee_id'}"/>
+                <filter name="grp_cust_cat" string="تجميع حسب تصنيف الأصل" context="{'group_by': 'category'}"/>
+                <filter name="grp_cust_state" string="تجميع حسب الحالة" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_truder_custody_asset" model="ir.actions.act_window">
+        <field name="name">📦 العهد العينية والأصول</field>
+        <field name="res_model">truder.custody.asset</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ==================== 3. العهد المالية وتصفية الفواتير ==================== -->
+    <record id="view_truder_custody_financial_list" model="ir.ui.view">
+        <field name="name">truder.custody.financial.tree</field>
+        <field name="model">truder.custody.financial</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'">
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="company_id" column_invisible="1"/>
+                <field name="tx_date"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="tx_type" widget="badge" decoration-info="tx_type == 'allocation'" decoration-warning="tx_type == 'expense'"/>
+                <field name="description"/>
+                <field name="amount" sum="إجمالي المبالغ"/>
+                <field name="wallet_allocated" optional="show"/>
+                <field name="wallet_balance" optional="show"/>
+                <field name="approved_by_name" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_truder_custody_financial_form" model="ir.ui.view">
+        <field name="name">truder.custody.financial.form</field>
+        <field name="model">truder.custody.financial</field>
+        <field name="arch" type="xml">
+            <form string="عهدة مالية نقدية وتصفية مصروفات — Truder SaaS">
+                <header>
+                    <button name="action_approve_financial" type="object" string="✅ اعتماد وتقييد مالي" class="oe_highlight" invisible="state == 'approved'"/>
+                    <button name="action_reject_financial" type="object" string="❌ رفض الفاتورة / الحركة" class="btn-danger" invisible="state == 'rejected'"/>
+                    <button name="action_open_receipt_url" type="object" string="🧾 استعراض الفاتورة المرفقة" class="btn-secondary" invisible="not receipt_url"/>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة حية" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved,rejected"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="has_signature" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="description" string="بيان العهدة المالية / المصروف"/>
+                        <h1><field name="description" placeholder="مثال: صرف عهدة مشتريات موقع / فاتورة محروقات وصيانة"/></h1>
+                    </div>
+                    <group>
+                        <group string="💳 تفاصيل الحركة المالية">
+                            <field name="tx_type" widget="radio"/>
+                            <field name="employee_id"/>
+                            <field name="tx_date"/>
+                            <field name="amount"/>
+                        </group>
+                        <group string="🏦 ملخص محفظة العهدة النقدية للموظف">
+                            <field name="wallet_allocated"/>
+                            <field name="wallet_balance"/>
+                            <field name="approved_by_name" readonly="1"/>
+                            <field name="receipt_url" placeholder="https://..."/>
+                            <field name="external_id"/>
+                        </group>
+                    </group>
+                    <group string="⚠️ ملاحظات التدقيق أو سبب الرفض">
+                        <field name="rejection_reason" nolabel="1" placeholder="أي ملاحظة محاسبية تظهر للموظف في التطبيق عند الرفض..."/>
+                    </group>
+                    <group string="✍️ توقيع استلام العهدة المالية" invisible="not has_signature">
+                        <field name="signature_image" widget="image" options="{'size': [260, 110]}" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_truder_custody_financial_search" model="ir.ui.view">
+        <field name="name">truder.custody.financial.search</field>
+        <field name="model">truder.custody.financial</field>
+        <field name="arch" type="xml">
+            <search string="بحث في العهد المالية والفواتير">
+                <field name="employee_id"/>
+                <field name="description"/>
+                <filter name="flt_fin_alloc" string="صرف وتغذية العهد النقدية" domain="[('tx_type', '=', 'allocation')]"/>
+                <filter name="flt_fin_exp" string="فواتير ومصروفات التصفية" domain="[('tx_type', '=', 'expense')]"/>
+                <filter name="flt_fin_pend" string="بانتظار المراجعة المحاسبية" domain="[('state', '=', 'pending')]"/>
+                <separator/>
+                <filter name="grp_fin_emp" string="تجميع حسب الموظف" context="{'group_by': 'employee_id'}"/>
+                <filter name="grp_fin_type" string="تجميع حسب نوع الحركة" context="{'group_by': 'tx_type'}"/>
+                <filter name="grp_fin_state" string="تجميع حسب الحالة" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_truder_custody_financial" model="ir.actions.act_window">
+        <field name="name">💳 العهد المالية وتصفية الفواتير</field>
+        <field name="res_model">truder.custody.financial</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ==================== 4. إدارة المهام والتكليفات ==================== -->
+    <record id="view_truder_task_list" model="ir.ui.view">
+        <field name="name">truder.task.tree</field>
+        <field name="model">truder.task</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'completed'" decoration-info="state == 'in_progress'" decoration-warning="state == 'pending_approval'">
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="company_id" column_invisible="1"/>
+                <field name="task_date"/>
+                <field name="title"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="supervisor_id" optional="show"/>
+                <field name="is_exit_mission" string="مهمة ميدانية؟" optional="show"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="replies_count" string="الردود"/>
+                <field name="state" widget="badge" decoration-success="state == 'completed'" decoration-info="state == 'in_progress'" decoration-warning="state == 'pending' or state == 'pending_approval'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_truder_task_form" model="ir.ui.view">
+        <field name="name">truder.task.form</field>
+        <field name="model">truder.task</field>
+        <field name="arch" type="xml">
+            <form string="مهمة وتكليف تشغيلي — Truder SaaS">
+                <header>
+                    <button name="action_set_in_progress" type="object" string="▶️ بدء التنفيذ" class="btn-primary" invisible="state in ('in_progress', 'completed')"/>
+                    <button name="action_complete_and_approve_task" type="object" string="✅ اعتماد وإغلاق المهمة (100%)" class="oe_highlight" invisible="state == 'completed'"/>
+                    <button name="action_reopen_task" type="object" string="↩️ إعادة للموظف للاستكمال" class="btn-warning" invisible="state != 'completed'"/>
+                    <button name="action_open_task_attachment" type="object" string="📎 فتح المرفق" class="btn-secondary" invisible="not attachment_url"/>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة حية" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,in_progress,pending_approval,completed"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="title" string="عنوان المهمة / التكليف"/>
+                        <h1><field name="title" placeholder="مثال: زيارة موقع مشروع جدة ومراجعة الجرد الميداني"/></h1>
+                    </div>
+                    <group>
+                        <group string="👥 التكليف والمسؤولية">
+                            <field name="employee_id"/>
+                            <field name="supervisor_id"/>
+                            <field name="department_id"/>
+                            <field name="task_date"/>
+                        </group>
+                        <group string="📈 مؤشر الإنجاز وخصائص المهمة">
+                            <field name="progress" widget="progressbar"/>
+                            <field name="is_exit_mission"/>
+                            <field name="allow_delegation"/>
+                            <field name="attachment_url" placeholder="https://..."/>
+                            <field name="external_id"/>
+                        </group>
+                    </group>
+                    <group string="📝 وصف وتوجيهات المهمة">
+                        <field name="description" nolabel="1" placeholder="اكتب تفاصيل المهمة والمطلوب إنجازه ليظهر فوراً في تطبيق جوال الموظف..."/>
+                    </group>
+                    <group string="💬 المتابعة الحية وسجل ردود الموظف من الجوال">
+                        <field name="replies_summary" nolabel="1" placeholder="لا توجد ردود مسجلة على هذه المهمة حتى الآن..."/>
+                    </group>
+                    <group string="📲 إرسال توجيه أو رد فوري إلى جوال الموظف">
+                        <field name="new_reply_draft" placeholder="اكتب ملاحظة أو رد متابعة ثم اضغط حفظ أو إرسال..."/>
+                        <button name="action_send_reply_now" type="object" string="📨 إرسال الرد للتطبيق الآن" class="btn-primary"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_truder_task_search" model="ir.ui.view">
+        <field name="name">truder.task.search</field>
+        <field name="model">truder.task</field>
+        <field name="arch" type="xml">
+            <search string="بحث في المهام والتكليفات">
+                <field name="title"/>
+                <field name="employee_id"/>
+                <field name="supervisor_id"/>
+                <filter name="flt_task_open" string="مهام مفتوحة وقيد التنفيذ" domain="[('state', '!=', 'completed')]"/>
+                <filter name="flt_task_wait" string="بانتظار اعتماد المشرف" domain="[('state', '=', 'pending_approval')]"/>
+                <filter name="flt_task_done" string="مكتملة ومعتمدة" domain="[('state', '=', 'completed')]"/>
+                <filter name="flt_task_exit" string="مهام خروج ميداني" domain="[('is_exit_mission', '=', True)]"/>
+                <separator/>
+                <filter name="grp_task_emp" string="تجميع حسب الموظف المكلف" context="{'group_by': 'employee_id'}"/>
+                <filter name="grp_task_state" string="تجميع حسب الحالة" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_truder_task" model="ir.actions.act_window">
+        <field name="name">✅ المهام والتكليفات</field>
+        <field name="res_model">truder.task</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>
