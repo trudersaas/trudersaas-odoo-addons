@@ -24,7 +24,7 @@
  'author': 'Truder Technologies LLC',
  'website': 'https://trudersaas.com',
  'category': 'Human Resources/Attendances',
- 'version': '15.0.2.9.3',
+ 'version': '15.0.2.9.4',
  'license': 'OPL-1',
  'depends': ['base', 'hr', 'hr_attendance', 'resource'],
  'data': ['security/truder_security.xml',
