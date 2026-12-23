@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_truder_excuse_list" model="ir.ui.view">
+        <field name="name">truder.excuse.list</field>
+        <field name="model">truder.excuse</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="request_date"/>
+                <field name="employee_id"/>
+                <field name="category"/>
+                <field name="excuse_type"/>
+                <field name="requested_time"/>
+                <field name="duration_hours"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'"/>
+                <field name="external_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_truder_excuse_form" model="ir.ui.view">
+        <field name="name">truder.excuse.form</field>
+        <field name="model">truder.excuse</field>
+        <field name="arch" type="xml">
+            <form string="استئذان ساعي أو عذر بصمة — Truder SaaS">
+                <header>
+                    <button name="action_push_or_approve_cloud" type="object" string="✅ اعتماد وإرسال لسحابة Truder" class="oe_highlight" invisible="state != 'pending'"/>
+                    <button name="action_reject_cloud" type="object" string="❌ رفض الطلب" class="btn-secondary" invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved,rejected"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="بيانات الاستئذان الساعي / العذر">
+                            <field name="employee_id"/>
+                            <field name="category"/>
+                            <field name="excuse_type"/>
+                            <field name="request_date"/>
+                            <field name="requested_time"/>
+                            <field name="duration_hours"/>
+                        </group>
+                        <group string="المرفقات والمرجع">
+                            <field name="config_id"/>
+                            <field name="external_id"/>
+                            <field name="attachment_url" widget="url"/>
+                            <field name="attachment_file" filename="attachment_filename"/>
+                            <field name="attachment_filename" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="سبب الاستئذان / تبرير الموظف">
+                        <field name="reason" nolabel="1"/>
+                    </group>
+                    <group string="ملاحظة الإدارة / سبب الرفض">
+                        <field name="rejection_reason" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_truder_excuse_search" model="ir.ui.view">
+        <field name="name">truder.excuse.search</field>
+        <field name="model">truder.excuse</field>
+        <field name="arch" type="xml">
+            <search string="بحث الاستئذانات والأعذار">
+                <field name="employee_id"/>
+                <field name="excuse_type"/>
+                <filter string="قيد المراجعة" name="pending" domain="[('state', '=', 'pending')]"/>
+                <filter string="معتمدة" name="approved" domain="[('state', '=', 'approved')]"/>
+                <group expand="1" string="تجميع حسب">
+                    <filter string="الموظف (تفنيط لكل موظف)" name="group_by_emp" context="{'group_by': 'employee_id'}"/>
+                    <filter string="التصنيف" name="group_by_cat" context="{'group_by': 'category'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_truder_excuse" model="ir.actions.act_window">
+        <field name="name">⏱️ الاستئذانات الساعية وأعذار البصمة</field>
+        <field name="res_model">truder.excuse</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_by_emp': 1}</field>
+    </record>
+</odoo>

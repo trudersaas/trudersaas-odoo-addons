@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_truder_config_list" model="ir.ui.view">
+        <field name="name">truder.config.list</field>
+        <field name="model">truder.config</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="connection_state"/>
+                <field name="last_sync_at"/>
+                <field name="total_synced_attendances"/>
+                <field name="total_synced_photos"/>
+                <field name="total_synced_leaves"/>
+                <field name="total_synced_excuses"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_truder_config_form" model="ir.ui.view">
+        <field name="name">truder.config.form</field>
+        <field name="model">truder.config</field>
+        <field name="arch" type="xml">
+            <form string="Truder SaaS Enterprise ERP Connector 360">
+                <header>
+                    <button name="action_test_connection" type="object" string="🔐 فحص وتوثيق المفاتيح" class="btn-secondary"/>
+                    <button name="action_sync_all_now" type="object" string="🔄 مزامنة شاملة" class="oe_highlight"/>
+                    <field name="connection_state" widget="statusbar" statusbar_visible="draft,connected,error"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Truder SaaS Production"/></h1>
+                    </div>
+                    <group>
+                        <group string="بيانات الاعتماد السحابية (Zero-Trust Credentials)">
+                            <field name="company_id"/>
+                            <field name="api_base_url" placeholder="https://api.trudersaas.com"/>
+                            <field name="company_code" placeholder="TR-XXXXXX"/>
+                            <field name="access_key" password="True" placeholder="tr_live_..."/>
+                            <field name="secret_token" password="True" placeholder="Secret HMAC Token"/>
+                        </group>
+                        <group string="وحدات المزامنة المفنطة (Employee 360)">
+                            <field name="sync_branches"/>
+                            <field name="sync_cost_centers"/>
+                            <field name="sync_shifts"/>
+                            <field name="sync_employees"/>
+                            <field name="sync_attendance"/>
+                            <field name="sync_attendance_photos"/>
+                            <field name="sync_leaves"/>
+                            <field name="sync_excuses"/>
+                            <field name="sync_loans"/>
+                            <field name="sync_custody_assets"/>
+                            <field name="sync_custody_finance"/>
+                            <field name="sync_tasks"/>
+                            <field name="sync_accounting_journals"/>
+                            <field name="sync_disciplinary"/>
+                            <field name="sync_leave_policies"/>
+                            <field name="auto_create_hr_leave"/>
+                            <field name="lookback_days"/>
+                        </group>
+                    </group>
+
+                    <group string="إحصائيات المزامنة الحية">
+                        <group>
+                            <field name="total_synced_branches"/>
+                            <field name="total_synced_shifts"/>
+                            <field name="total_synced_attendances"/>
+                            <field name="total_synced_photos"/>
+                        </group>
+                        <group>
+                            <field name="total_synced_leaves"/>
+                            <field name="total_synced_excuses"/>
+                            <field name="last_sync_at"/>
+                            <field name="last_status_note"/>
+                        </group>
+                    </group>
+
+                    <group string="🏗️ محاسبة المشاريع ومراكز التكلفة التحليلية (Odoo 15–19)">
+                        <group>
+                            <field name="cost_period_from"/>
+                            <field name="cost_period_to"/>
+                        </group>
+                        <group>
+                            <field name="cost_expense_account_code" placeholder="اتركه فارغاً للاختيار التلقائي"/>
+                            <field name="cost_payable_account_code" placeholder="اتركه فارغاً للاختيار التلقائي"/>
+                        </group>
+                    </group>
+
+                    <group string="🏗️ أوامر مراكز التكلفة وتوليد القيود المحاسبية">
+                        <div>
+                            <button name="action_sync_cost_centers" type="object" string="🔄 مزامنة مراكز التكلفة مع الحسابات التحليلية (Analytic)" class="btn-secondary" style="margin-left:8px;"/>
+                            <button name="action_generate_project_cost_move" type="object" string="📊 توليد قيد يومية توزيع تكاليف المشاريع (مسودة)" class="btn-primary"/>
+                        </div>
+                    </group>
+
+                    <group string="تشغيل انتقائي سريع">
+                        <div>
+                            <button name="action_sync_employees" type="object" string="⬇️ سحب الموظفين" class="btn-secondary" style="margin-left:8px;"/>
+                            <button name="action_push_employees_to_cloud" type="object" string="⬆️ رفع للتطبيق" class="btn-secondary" style="margin-left:8px;"/>
+                            <button name="action_sync_attendance" type="object" string="📸 سحب البصمات وصور الكاميرا" class="btn-primary" style="margin-left:8px;"/>
+                            <button name="action_sync_leaves" type="object" string="🌴 سحب الإجازات اليومية" class="btn-secondary" style="margin-left:8px;"/>
+                            <button name="action_sync_excuses" type="object" string="⏱️ سحب الاستئذانات والأعذار" class="btn-secondary" style="margin-left:8px;"/>
+                            <button name="action_sync_branches" type="object" string="📍 الفروع" class="btn-secondary" style="margin-left:8px;"/>
+                            <button name="action_sync_shifts" type="object" string="🕒 الشفتات" class="btn-secondary"/>
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_truder_sync_log_list" model="ir.ui.view">
+        <field name="name">truder.sync.log.list</field>
+        <field name="model">truder.sync.log</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false">
+                <field name="create_date" string="التوقيت"/>
+                <field name="config_id"/>
+                <field name="category"/>
+                <field name="endpoint"/>
+                <field name="status"/>
+                <field name="http_code"/>
+                <field name="duration_ms"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_truder_config" model="ir.actions.act_window">
+        <field name="name">إعدادات الربط السحابي (Truder API)</field>
+        <field name="res_model">truder.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_truder_sync_log" model="ir.actions.act_window">
+        <field name="name">سجل تدقيق المزامنة (Audit Logs)</field>
+        <field name="res_model">truder.sync.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_truder_quick_sync_panel_form" model="ir.ui.view">
+        <field name="name">truder.config.quick.sync.form</field>
+        <field name="model">truder.config</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <form string="🔄 مزامنة جدول الموظفين والبصمات" create="false" delete="false">
+                <header>
+                    <button name="action_sync_all_now" type="object" string="🔄 مزامنة شاملة" class="oe_highlight"/>
+                    <button name="action_btn_sync_loans_only" type="object" string="💰 مزامنة السلف فقط" class="btn-secondary"/>
+                    <button name="action_btn_sync_custody_assets_only" type="object" string="📦 العهد العينية فقط" class="btn-secondary"/>
+                    <button name="action_btn_sync_custody_financial_only" type="object" string="💳 العهد المالية فقط" class="btn-secondary"/>
+                    <button name="action_btn_sync_tasks_only" type="object" string="✅ المهام فقط" class="btn-secondary"/>
+                    <button name="action_sync_employees" type="object" string="⬇️ سحب الموظفين" class="btn-primary"/>
+                    <button name="action_push_employees_to_cloud" type="object" string="⬆️ رفع للتطبيق" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group string="حالة آخر مزامنة سحابية">
+                        <field name="name" readonly="1"/>
+                        <field name="company_code" readonly="1"/>
+                        <field name="connection_state" widget="badge" readonly="1"/>
+                        <field name="last_sync_at" readonly="1"/>
+                        <field name="last_status_note" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_truder_top_bar_sync" model="ir.actions.act_window">
+        <field name="name">🔄 مزامنة البيانات</field>
+        <field name="res_model">truder.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_truder_config_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_truder_quick_sync_panel_form')})
+        ]"/>
+    </record>
+</odoo>
