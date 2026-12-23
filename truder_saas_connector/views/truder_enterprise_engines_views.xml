@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. القيود المحاسبية الموزونة الجاهزة -->
+    <record id="view_truder_accounting_batch_list" model="ir.ui.view">
+        <field name="name">truder.accounting.batch.tree</field>
+        <field name="model">truder.accounting.batch</field>
+        <field name="arch" type="xml">
+            <tree>
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="batch_ref"/>
+                <field name="journal_type" widget="badge"/>
+                <field name="period_month"/>
+                <field name="total_debit" sum="إجمالي المدين"/>
+                <field name="total_credit" sum="إجمالي الدائن"/>
+                <field name="is_balanced"/>
+                <field name="state" widget="badge" decoration-success="state == 'posted_odoo'" decoration-info="state == 'synced'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_truder_accounting_batch_form" model="ir.ui.view">
+        <field name="name">truder.accounting.batch.form</field>
+        <field name="model">truder.accounting.batch</field>
+        <field name="arch" type="xml">
+            <form string="قيد محاسبي موزون — Truder SaaS">
+                <header>
+                    <button name="action_create_odoo_account_move" type="object" string="📒 إنشاء قيد يومية رسمي في أودو (account.move)" class="oe_highlight" attrs="{'invisible': [('odoo_move_id', '!=', 0)]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="synced,posted_odoo"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="بيانات الدفعة المحاسبية">
+                            <field name="batch_ref"/>
+                            <field name="journal_type"/>
+                            <field name="period_month"/>
+                            <field name="is_balanced"/>
+                        </group>
+                        <group string="الإجماليات والربط">
+                            <field name="total_debit"/>
+                            <field name="total_credit"/>
+                            <field name="odoo_move_id"/>
+                            <field name="config_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="أسطر القيد الموزون (مدين / دائن)">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="account_code"/>
+                                    <field name="account_name"/>
+                                    <field name="description"/>
+                                    <field name="cost_center_code"/>
+                                    <field name="debit" sum="المدين"/>
+                                    <field name="credit" sum="الدائن"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_truder_accounting_batch" model="ir.actions.act_window">
+        <field name="name">مركز القيود المحاسبية الجاهزة</field>
+        <field name="res_model">truder.accounting.batch</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- 2. لائحة الجزاءات المتدرجة (تصفير 180 يوم) -->
+    <record id="view_truder_disciplinary_penalty_list" model="ir.ui.view">
+        <field name="name">truder.disciplinary.penalty.tree</field>
+        <field name="model">truder.disciplinary.penalty</field>
+        <field name="arch" type="xml">
+            <tree>
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="violation_date"/>
+                <field name="employee_id"/>
+                <field name="employee_name"/>
+                <field name="violation_title"/>
+                <field name="recurrence_count"/>
+                <field name="was_reset_180d"/>
+                <field name="deduction_days"/>
+                <field name="deduction_amount" sum="إجمالي الجزاءات"/>
+                <field name="ack_code"/>
+                <field name="is_acknowledged"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_truder_disciplinary_penalty" model="ir.actions.act_window">
+        <field name="name">الجزاءات المتدرجة (تصفير 180 يوم)</field>
+        <field name="res_model">truder.disciplinary.penalty</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- 3. سياسات الإجازات ودرع التوافق النظامي -->
+    <record id="view_truder_leave_policy_list" model="ir.ui.view">
+        <field name="name">truder.leave.policy.tree</field>
+        <field name="model">truder.leave.policy</field>
+        <field name="arch" type="xml">
+            <tree>
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="name"/>
+                <field name="name_en"/>
+                <field name="configured_days"/>
+                <field name="statutory_min_days"/>
+                <field name="variance_days"/>
+                <field name="compliance_status" widget="badge" decoration-success="compliance_status == 'compliant' or compliance_status == 'bonus_above_law'" decoration-danger="compliance_status == 'below_statutory_minimum'"/>
+                <field name="is_paid"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_truder_leave_policy" model="ir.actions.act_window">
+        <field name="name">سياسات الإجازات ودرع التوافق النظامي</field>
+        <field name="res_model">truder.leave.policy</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_truder_saas" model="ir.module.category">
+        <field name="name">Truder SaaS Connector</field>
+        <field name="sequence">25</field>
+    </record>
+
+    <record id="group_truder_officer" model="res.groups">
+        <field name="name">Truder HR Officer (مشرف موارد وبصمة)</field>
+        <field name="category_id" ref="module_category_truder_saas"/>
+        <field name="implied_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+
+    <record id="group_truder_manager" model="res.groups">
+        <field name="name">Truder SaaS Administrator (مدير الربط السحابي)</field>
+        <field name="category_id" ref="module_category_truder_saas"/>
+        <field name="implied_ids" eval="[(4, ref('group_truder_officer'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

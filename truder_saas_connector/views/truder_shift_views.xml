@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_truder_shift_list" model="ir.ui.view">
+        <field name="name">truder.shift.tree</field>
+        <field name="model">truder.shift</field>
+        <field name="arch" type="xml">
+            <tree>
+                
+                <field name="name"/>
+                <field name="start_time_str"/>
+                <field name="end_time_str"/>
+                <field name="grace_minutes"/>
+                <field name="is_flexible"/>
+                <field name="resource_calendar_id"/>
+                <field name="external_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_truder_shift_form" model="ir.ui.view">
+        <field name="name">truder.shift.form</field>
+        <field name="model">truder.shift</field>
+        <field name="arch" type="xml">
+            <form string="شفت ومناوبة عمل — Truder SaaS">
+                <header>
+                    <button name="action_link_or_create_odoo_calendar" type="object" string="🔗 إنشاء/ربط جدول دوام رسمي في أودو" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="start_time_str"/>
+                            <field name="end_time_str"/>
+                            <field name="grace_minutes"/>
+                        </group>
+                        <group>
+                            <field name="is_flexible"/>
+                            <field name="resource_calendar_id"/>
+                            <field name="config_id"/>
+                            <field name="external_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_truder_shift" model="ir.actions.act_window">
+        <field name="name">الشفتات ومناوبات العمل</field>
+        <field name="res_model">truder.shift</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

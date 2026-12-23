@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_truder_branch_list" model="ir.ui.view">
+        <field name="name">truder.branch.tree</field>
+        <field name="model">truder.branch</field>
+        <field name="arch" type="xml">
+            <tree>
+                
+                <field name="name"/>
+                <field name="code"/>
+                <field name="is_project_site"/>
+                <field name="cost_center_code"/>
+                <field name="cost_center_name"/>
+                <field name="latitude"/>
+                <field name="longitude"/>
+                <field name="geofence_radius"/>
+                <field name="external_id"/>
+                <button name="action_open_branch_map" type="object" string="📍 الخريطة" class="btn-link"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_truder_branch_form" model="ir.ui.view">
+        <field name="name">truder.branch.form</field>
+        <field name="model">truder.branch</field>
+        <field name="arch" type="xml">
+            <form string="فرع ونطاق جغرافي — Truder SaaS">
+                <header>
+                    <button name="action_open_branch_map" type="object" string="📍 فتح موقع الفرع على Google Maps" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="بيانات الفرع">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="address"/>
+                            <field name="is_project_site"/>
+                            <field name="cost_center_code"/>
+                            <field name="cost_center_name"/>
+                            <field name="odoo_analytic_id"/>
+                            <field name="config_id"/>
+                            <field name="external_id"/>
+                        </group>
+                        <group string="إحداثيات السياج الجغرافي (GPS Geofencing)">
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                            <field name="geofence_radius"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="موظفو هذا الفرع">
+                            <field name="employee_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_truder_branch" model="ir.actions.act_window">
+        <field name="name">الفروع والنطاقات الجغرافية</field>
+        <field name="res_model">truder.branch</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>
