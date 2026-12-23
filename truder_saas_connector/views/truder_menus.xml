@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_truder_saas_root"
+              name="Truder SaaS"
+              web_icon="truder_saas_connector,static/description/icon.png"
+              groups="group_truder_officer"
+              sequence="85"/>
+
+    <record id="action_server_truder_quick_sync_all" model="ir.actions.server">
+        <field name="name">🔄 مزامنة وسحب البيانات الآن</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = env["hr.employee"].sudo().action_truder_sync_all_from_anywhere()</field>
+    </record>
+
+    <menuitem id="menu_truder_quick_sync_now"
+              name="🔄 مزامنة البيانات"
+              parent="menu_truder_saas_root"
+              action="action_server_truder_quick_sync_all"
+              groups="group_truder_officer"
+              sequence="2"/>
+
+    <menuitem id="menu_truder_employee_360_home"
+              name="👤 ملفات الموظفين (كشف 360)"
+              parent="menu_truder_saas_root"
+              action="action_truder_employee_360_directory"
+              sequence="1"/>
+
+    <menuitem id="menu_truder_org_hierarchy"
+              name="🌳 الهيكل الوظيفي"
+              parent="menu_truder_saas_root"
+              action="action_truder_org_hierarchy_manager"
+              groups="group_truder_officer"
+              sequence="3"/>
+
+    <menuitem id="menu_truder_camera_attendance"
+              name="📸 كل البصمات المصورة"
+              parent="menu_truder_saas_root"
+              action="action_truder_camera_attendance"
+              sequence="5"/>
+
+    <menuitem id="menu_truder_leaves"
+              name="🌴 الإجازات اليومية"
+              parent="menu_truder_saas_root"
+              action="action_truder_leave"
+              sequence="10"/>
+
+    <menuitem id="menu_truder_excuses"
+              name="⏱️ الاستئذانات والأعذار"
+              parent="menu_truder_saas_root"
+              action="action_truder_excuse"
+              sequence="15"/>
+
+    <menuitem id="menu_truder_finance_custody_group"
+              name="💰 السلف والعُهد"
+              parent="menu_truder_saas_root"
+              sequence="18"/>
+
+    <menuitem id="menu_truder_loans"
+              name="💰 السلف والقروض المالية"
+              parent="menu_truder_finance_custody_group"
+              action="action_truder_loan"
+              sequence="10"/>
+
+    <menuitem id="menu_truder_custody_assets"
+              name="📦 العهد العينية والأصول"
+              parent="menu_truder_finance_custody_group"
+              action="action_truder_custody_asset"
+              sequence="20"/>
+
+    <menuitem id="menu_truder_custody_financial"
+              name="💳 العهد المالية وتصفية الفواتير"
+              parent="menu_truder_finance_custody_group"
+              action="action_truder_custody_financial"
+              sequence="30"/>
+
+    <menuitem id="menu_truder_tasks"
+              name="✅ المهام والتكليفات"
+              parent="menu_truder_saas_root"
+              action="action_truder_task"
+              sequence="20"/>
+
+    <menuitem id="menu_truder_branches"
+              name="📍 الفروع الجغرافية"
+              parent="menu_truder_saas_root"
+              action="action_truder_branch"
+              sequence="25"/>
+
+    <menuitem id="menu_truder_shifts"
+              name="🕒 الشفتات والمناوبات"
+              parent="menu_truder_saas_root"
+              action="action_truder_shift"
+              sequence="30"/>
+
+    <menuitem id="menu_truder_config"
+              name="⚙️ إعدادات الربط والمفاتيح"
+              parent="menu_truder_saas_root"
+              action="action_truder_config"
+              groups="group_truder_manager"
+              sequence="90"/>
+
+    <menuitem id="menu_truder_logs"
+              name="🛡️ سجل تدقيق المزامنة"
+              parent="menu_truder_saas_root"
+              action="action_truder_sync_log"
+              groups="group_truder_manager"
+              sequence="95"/>
+
+    <menuitem id="menu_truder_accounting_labor_hub"
+              name="📒 القيود واللوائح العمالية"
+              parent="menu_truder_saas_root"
+              sequence="19"/>
+
+    <menuitem id="menu_truder_accounting_batches"
+              name="📒 مركز القيود المحاسبية الجاهزة"
+              parent="menu_truder_accounting_labor_hub"
+              action="action_truder_accounting_batch"
+              sequence="10"/>
+
+    <menuitem id="menu_truder_disciplinary_penalties"
+              name="⚖️ الجزاءات المتدرجة (180 يوم)"
+              parent="menu_truder_accounting_labor_hub"
+              action="action_truder_disciplinary_penalty"
+              sequence="20"/>
+
+    <menuitem id="menu_truder_leave_policies"
+              name="🌴 سياسات الإجازات والتوافق"
+              parent="menu_truder_accounting_labor_hub"
+              action="action_truder_leave_policy"
+              sequence="30"/>
+</odoo>

@@ -1,0 +1,455 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 0. شاشة الموظف المستقلة (بمنطق الفاتورة في أودو: كل الأزرار والتبويبات وفلتر التاريخ تتحاكى مع الموظف المفتوح فقط) -->
+    <!-- 360 List -->
+    <record id="view_truder_employee_360_list" model="ir.ui.view">
+        <field name="name">hr.employee.truder.360.list</field>
+        <field name="model">hr.employee</field>
+        <field name="priority" eval="50"/>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="name" string="اسم الموظف"/>
+                <field name="company_id" column_invisible="1"/>
+                <field name="truder_employee_code" string="الرقم الوظيفي"/>
+                <field name="department_id" string="القسم"/>
+                <field name="job_title" string="المسمى الوظيفي"/>
+                <field name="parent_id" string="المدير المباشر"/>
+                <field name="truder_subordinates_count" string="مرؤوسيه" optional="show"/>
+                <field name="truder_branch_id" string="فرع البصمة"/>
+                <field name="truder_shift_id" string="الشفت"/>
+                <field name="truder_period_worked_hours" string="ساعات عمل الشهر"/>
+                <field name="truder_period_late_mins" string="تأخير الشهر (د)"/>
+                <field name="truder_photo_punch_count" string="بصمات بالكاميرا"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_truder_employee_360_form" model="ir.ui.view">
+        <field name="name">hr.employee.truder.360.invoice.style.form</field>
+        <field name="model">hr.employee</field>
+        <field name="priority" eval="50"/>
+        <field name="arch" type="xml">
+            <form string="ملف الموظف السحابي 360 — Truder SaaS">
+                <header>
+                    <button name="action_truder_sync_all_from_anywhere" type="object" string="🔄 مزامنة الكل" class="oe_highlight"/>
+                    <button name="action_truder_push_this_employee_to_cloud" type="object" string="⬆️ حفظ بالتطبيق" class="btn-secondary"/>
+                    <button name="action_truder_set_this_month" type="object" string="📅 هذا الشهر" class="btn-secondary"/>
+                    <button name="action_truder_set_last_month" type="object" string="📅 الشهر الماضي" class="btn-secondary"/>
+                    <button name="action_truder_clear_dates" type="object" string="♾️ الكل" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_truder_subordinates" type="object" class="oe_stat_button" icon="fa-sitemap">
+                            <field name="truder_subordinates_count" widget="statinfo" string="موظفون تحته"/>
+                        </button>
+                        <button name="action_view_truder_attendances" type="object" class="oe_stat_button" icon="fa-camera">
+                            <field name="truder_attendance_count" widget="statinfo" string="بصمات الفترة"/>
+                        </button>
+                        <button name="action_view_truder_leaves" type="object" class="oe_stat_button" icon="fa-calendar-check-o">
+                            <field name="truder_leave_count" widget="statinfo" string="إجازات الفترة"/>
+                        </button>
+                        <button name="action_view_truder_excuses" type="object" class="oe_stat_button" icon="fa-clock-o">
+                            <field name="truder_excuse_count" widget="statinfo" string="استئذانات الفترة"/>
+                        </button>
+                        <button name="action_view_truder_loans" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="truder_loan_count" widget="statinfo" string="السلف"/>
+                        </button>
+                        <button name="action_view_truder_asset_custody" type="object" class="oe_stat_button" icon="fa-laptop">
+                            <field name="truder_asset_custody_count" widget="statinfo" string="عهد عينية"/>
+                        </button>
+                        <button name="action_view_truder_fin_custody" type="object" class="oe_stat_button" icon="fa-credit-card">
+                            <field name="truder_fin_custody_count" widget="statinfo" string="عهد مالية"/>
+                        </button>
+                        <button name="action_view_truder_tasks" type="object" class="oe_stat_button" icon="fa-tasks">
+                            <field name="truder_task_count" widget="statinfo" string="المهام"/>
+                        </button>
+                    </div>
+
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <h3><field name="job_title" placeholder="المسمى الوظيفي"/></h3>
+                    </div>
+
+                    <group string="🔎 فلترة كشف حساب وحضور هذا الموظف (من تاريخ ⬅️ إلى تاريخ)">
+                        <group>
+                            <field name="truder_filter_from"/>
+                            <field name="truder_filter_to"/>
+                        </group>
+                        <group>
+                            <field name="truder_branch_id"/>
+                            <field name="truder_period_project_cost"/>
+                            <field name="truder_shift_id"/>
+                            <field name="parent_id" string="👔 المدير المباشر (الهيكلة)"/>
+                            <field name="department_id" string="القسم"/>
+                            <field name="mobile_phone" string="الجوال"/>
+                            <field name="work_email" string="البريد الإلكتروني"/>
+                            <field name="truder_employee_code" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="📊 ملخص أداء وانضباط الموظف خلال الفترة المحددة أعلاه">
+                        <group>
+                            <field name="truder_period_worked_hours"/>
+                            <field name="truder_photo_punch_count"/>
+                            <field name="truder_period_late_mins"/>
+                        </group>
+                        <group>
+                            <field name="truder_period_overtime_mins"/>
+                            <field name="truder_period_leave_days"/>
+                            <field name="truder_period_excuse_hours"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="📸 بصمات وكاميرا الموظف للفترة" name="emp_att_page">
+                            <field name="truder_filtered_attendance_ids" readonly="1">
+                                <list create="false" edit="false">
+                                    <field name="check_in" string="وقت الحضور"/>
+                                    <field name="check_out" string="وقت الانصراف"/>
+                                    <field name="worked_hours" string="ساعات العمل" sum="الإجمالي"/>
+                                    <field name="truder_branch_name"/>
+                                    <field name="truder_geofence_ok"/>
+                                    <field name="truder_late_minutes" sum="مجموع التأخير"/>
+                                    <field name="truder_overtime_minutes" sum="مجموع الإضافي"/>
+                                    <field name="truder_has_photo" string="كاميرا؟"/>
+                                    <field name="truder_check_in_photo" widget="image" options="{'size': [52, 52]}"/>
+                                    <field name="truder_check_out_photo" widget="image" options="{'size': [52, 52]}"/>
+                                    <button name="action_open_punch_form" type="object" string="🔍 تكبير الصورة" class="btn-link"/>
+                                    <button name="action_open_punch_map" type="object" string="📍 الموقع" class="btn-link"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="🌴 الإجازات اليومية للموظف (بالأيام)" name="emp_leaves_page">
+                            <field name="truder_filtered_leave_ids" readonly="1">
+                                <list create="false">
+                                    <field name="leave_type"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="total_days" sum="مجموع الأيام"/>
+                                    <field name="salary_impact"/>
+                                    <field name="reason"/>
+                                    <field name="rejection_reason"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="⏱️ الاستئذانات الساعية وأعذار الموظف" name="emp_excuses_page">
+                            <field name="truder_filtered_excuse_ids" readonly="1">
+                                <list create="false">
+                                    <field name="request_date"/>
+                                    <field name="category"/>
+                                    <field name="excuse_type"/>
+                                    <field name="requested_time"/>
+                                    <field name="duration_hours" sum="مجموع الساعات"/>
+                                    <field name="reason"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="💰 السلف والقروض" name="emp_loans_page">
+                            <group>
+                                <field name="truder_active_loan_balance" readonly="1"/>
+                            </group>
+                            <field name="truder_loan_ids">
+                                <list>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="transaction_date"/>
+                                    <field name="loan_type" widget="badge" decoration-info="loan_type == 'loan'" decoration-success="loan_type == 'bonus'" decoration-warning="loan_type == 'repayment'"/>
+                                    <field name="amount" sum="الإجمالي"/>
+                                    <field name="monthly_installment"/>
+                                    <field name="paid_amount" sum="المسدد"/>
+                                    <field name="remaining_amount" sum="المتبقي"/>
+                                    <field name="progress_rate" widget="progressbar"/>
+                                    <field name="has_signature"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'approved' or state == 'paid'" decoration-warning="state == 'pending' or state == 'pending_signature'" decoration-danger="state == 'rejected'"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="📦 العهد العينية" name="emp_asset_custody_page">
+                            <field name="truder_asset_custody_ids">
+                                <list>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="assigned_date"/>
+                                    <field name="asset_name"/>
+                                    <field name="category" widget="badge" decoration-info="1"/>
+                                    <field name="serial_number"/>
+                                    <field name="purchase_price" sum="إجمالي القيمة"/>
+                                    <field name="returned_date"/>
+                                    <field name="has_signature"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'assigned'" decoration-warning="state == 'returned'"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="💳 العهد المالية" name="emp_fin_custody_page">
+                            <group>
+                                <field name="truder_fin_wallet_balance" readonly="1"/>
+                            </group>
+                            <field name="truder_fin_custody_ids">
+                                <list>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="tx_date"/>
+                                    <field name="tx_type" widget="badge" decoration-info="tx_type == 'allocation'" decoration-warning="tx_type == 'expense'"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="إجمالي الحركات"/>
+                                    <field name="approved_by_name"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="✅ المهام والتكليفات" name="emp_tasks_page">
+                            <field name="truder_task_ids">
+                                <list>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="task_date"/>
+                                    <field name="title"/>
+                                    <field name="supervisor_id"/>
+                                    <field name="is_exit_mission"/>
+                                    <field name="progress" widget="progressbar"/>
+                                    <field name="replies_count"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'completed'" decoration-info="state == 'in_progress'" decoration-warning="state == 'pending' or state == 'pending_approval'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="🌳 الهيكل الوظيفي وفريق هذا المدير" name="emp_hierarchy_page">
+                            <group>
+                                <group string="التبعية الإدارية لهذا الموظف">
+                                    <field name="parent_id" string="يتبع للمدير المباشر"/>
+                                    <field name="department_id" string="الإدارة / القسم"/>
+                                </group>
+                                <group string="إحصائية الفريق التابع له">
+                                    <field name="truder_subordinates_count" string="عدد الموظفين تحت إدارته"/>
+                                </group>
+                            </group>
+                            <separator string="👥 الموظفون التابعون تحت إدارة هذا الشخص مباشرة (إضافة أو تعديل ينعكس فوراً في التطبيق والشات)"/>
+                            <field name="child_ids" widget="many2many" domain="[('id', '!=', id), ('truder_employee_id', '!=', False)]">
+                                <list>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="name" string="اسم المرؤوس"/>
+                                    <field name="truder_employee_code" string="الرقم الوظيفي"/>
+                                    <field name="job_title" string="المسمى الوظيفي"/>
+                                    <field name="department_id" string="القسم"/>
+                                    <field name="truder_branch_id" string="الفرع"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_truder_employee_360_directory" model="ir.actions.act_window">
+        <field name="name">👤 ملفات الموظفين (كشف 360 تفاعلي بالتاريخ)</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('truder_employee_id', '!=', False)]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_truder_employee_360_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_truder_employee_360_form')})
+        ]"/>
+    </record>
+
+
+    <!-- شاشة التحكم المباشر بالهيكل الوظيفي (مين مدير مين ومين تحت مين — بالاتجاهين) -->
+    <record id="view_truder_org_hierarchy_list" model="ir.ui.view">
+        <field name="name">hr.employee.truder.hierarchy.list</field>
+        <field name="model">hr.employee</field>
+        <field name="priority" eval="60"/>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="false">
+                <header>
+                    <button name="action_truder_sync_hierarchy_bidirectional" type="object" string="🔄 مزامنة الهيكلة" class="btn-secondary" display="always"/>
+                </header>
+                <field name="company_id" column_invisible="1"/>
+                <field name="name" string="اسم الموظف" readonly="1"/>
+                <field name="truder_employee_code" string="الرقم الوظيفي" readonly="1"/>
+                <field name="job_title" string="المسمى الوظيفي"/>
+                <field name="department_id" string="القسم"/>
+                <field name="parent_id" string="👔 المدير المباشر (اختر لتعديل الهيكلة فوراً)" domain="[('id', '!=', id), ('company_id', 'in', [company_id, False])]"/>
+                <field name="truder_subordinates_count" string="عدد مرؤوسيه" readonly="1"/>
+                <field name="truder_branch_id" string="الفرع" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_truder_org_hierarchy_search" model="ir.ui.view">
+        <field name="name">hr.employee.truder.hierarchy.search</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <search string="بحث وتجميع الهيكل الوظيفي">
+                <field name="name" string="الموظف"/>
+                <field name="parent_id" string="المدير المباشر"/>
+                <field name="department_id" string="القسم"/>
+                <filter string="بدون مدير مباشر (غير مربوطين)" name="no_manager" domain="[('parent_id', '=', False)]"/>
+                <filter string="المدراء والمشرفون فقط" name="managers_only" domain="[('child_ids', '!=', False)]"/>
+                <group expand="1" string="تجميع هيكلي">
+                    <filter string="تجميع حسب المدير المباشر (كل مدير وفريقه تحته)" name="group_by_manager" context="{'group_by': 'parent_id'}"/>
+                    <filter string="تجميع حسب القسم" name="group_by_dept" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_truder_org_hierarchy_manager" model="ir.actions.act_window">
+        <field name="name">🌳 الهيكل الوظيفي والمدراء (تحكم ومزامنة بالاتجاهين)</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('truder_employee_id', '!=', False)]</field>
+        <field name="search_view_id" ref="view_truder_org_hierarchy_search"/>
+        <field name="context">{'search_default_group_by_manager': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_truder_org_hierarchy_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_truder_employee_360_form')})
+        ]"/>
+    </record>
+
+    <!-- 1. نفس الفلتر التفاعلي داخل بطاقة الموظف القياسية في قسم Employees لمن يدخل من هناك -->
+    <record id="view_employee_form_truder_inherit" model="ir.ui.view">
+        <field name="name">hr.employee.form.truder.360.inherit</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_truder_attendances" type="object" class="oe_stat_button" icon="fa-camera">
+                    <field name="truder_attendance_count" widget="statinfo" string="بصمات الفترة"/>
+                </button>
+                <button name="action_view_truder_leaves" type="object" class="oe_stat_button" icon="fa-calendar-check-o">
+                    <field name="truder_leave_count" widget="statinfo" string="إجازات الفترة"/>
+                </button>
+                <button name="action_view_truder_excuses" type="object" class="oe_stat_button" icon="fa-clock-o">
+                    <field name="truder_excuse_count" widget="statinfo" string="استئذانات الفترة"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="📸 كشف Truder 360 (فلترة بالتاريخ)" name="truder_saas_360_tab">
+                    <group string="🔎 اختر الفترة الزمنية لكشف هذا الموظف">
+                        <group>
+                            <field name="truder_filter_from"/>
+                            <field name="truder_filter_to"/>
+                        </group>
+                        <group>
+                            <button name="action_truder_set_this_month" type="object" string="📅 هذا الشهر" class="btn-secondary"/>
+                            <button name="action_truder_set_last_month" type="object" string="📅 الشهر الماضي" class="btn-secondary"/>
+                            <button name="action_truder_sync_this_employee_now" type="object" string="🔄 تحديث من السحابة" class="btn-primary"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="truder_period_worked_hours"/>
+                            <field name="truder_period_late_mins"/>
+                            <field name="truder_photo_punch_count"/>
+                        </group>
+                        <group>
+                            <field name="truder_period_leave_days"/>
+                            <field name="truder_period_excuse_hours"/>
+                            <field name="truder_branch_id"/>
+                        </group>
+                    </group>
+                    <separator string="📸 بصمات الموظف المصورة خلال الفترة المختارة"/>
+                    <field name="truder_filtered_attendance_ids" readonly="1">
+                        <list>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                            <field name="worked_hours" sum="الإجمالي"/>
+                            <field name="truder_branch_name"/>
+                            <field name="truder_cost_center_code"/>
+                            <field name="truder_session_cost" sum="التكلفة"/>
+                            <field name="truder_late_minutes" sum="التأخير"/>
+                            <field name="truder_check_in_photo" widget="image" options="{'size': [48, 48]}"/>
+                            <field name="truder_check_out_photo" widget="image" options="{'size': [48, 48]}"/>
+                            <button name="action_open_punch_form" type="object" string="🔍 تكبير" class="btn-link"/>
+                            <button name="action_open_punch_map" type="object" string="📍 الموقع" class="btn-link"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. جدول الحضور العام -->
+    <record id="view_attendance_tree_truder_inherit" model="ir.ui.view">
+        <field name="name">hr.attendance.list.truder.camera.inherit</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='check_out']" position="after">
+                <field name="truder_branch_name" optional="show"/>
+                <field name="truder_cost_center_code" optional="show"/>
+                <field name="truder_cost_center_name" optional="show"/>
+                <field name="truder_session_cost" optional="show"/>
+                <field name="truder_transit_delay_minutes" optional="hide"/>
+                <field name="truder_geofence_ok" optional="show"/>
+                <field name="truder_late_minutes" optional="show"/>
+                <field name="truder_overtime_minutes" optional="show"/>
+                <field name="truder_check_in_photo" widget="image" options="{'size': [44, 44]}" optional="show"/>
+                <field name="truder_check_out_photo" widget="image" options="{'size': [44, 44]}" optional="show"/>
+                <field name="truder_map_url" invisible="1"/>
+                <button name="action_open_punch_form" type="object" string="🔍 الصورة" class="btn-link"/>
+                <button name="action_open_punch_map" type="object" string="📍 الموقع" class="btn-link" invisible="not truder_map_url"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 3. نافذة تكبير صور الكاميرا بدون عرض مربع رمادي فارغ إذا لم تكن هناك صورة انصراف -->
+    <record id="view_truder_attendance_camera_form" model="ir.ui.view">
+        <field name="name">hr.attendance.truder.camera.form</field>
+        <field name="model">hr.attendance</field>
+        <field name="priority" eval="25"/>
+        <field name="arch" type="xml">
+            <form string="تفاصيل البصمة المصورة — Truder SaaS" create="false">
+                <header>
+                    <button name="action_open_punch_map" type="object" string="📍 فتح موقع البصمة على Google Maps" class="oe_highlight" invisible="not truder_map_url"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="بيانات الموظف والتوقيت">
+                            <field name="employee_id" readonly="1"/>
+                            <field name="check_in" readonly="1"/>
+                            <field name="check_out" readonly="1"/>
+                            <field name="worked_hours" readonly="1"/>
+                        </group>
+                        <group string="النطاق الجغرافي والانضباط">
+                            <field name="truder_branch_name"/>
+                            <field name="truder_cost_center_code"/>
+                            <field name="truder_cost_center_name"/>
+                            <field name="truder_session_cost"/>
+                            <field name="truder_transit_delay_minutes"/>
+                            <field name="truder_geofence_ok"/>
+                            <field name="truder_late_minutes"/>
+                            <field name="truder_overtime_minutes"/>
+                            <field name="truder_verify_method"/>
+                            <field name="truder_map_url" widget="url"/>
+                        </group>
+                    </group>
+                    <group string="📸 صور الكاميرا الملتقطة لحظة البصمة">
+                        <group invisible="not truder_check_in_photo">
+                            <field name="truder_check_in_photo" widget="image" options="{'size': [280, 280]}"/>
+                        </group>
+                        <group invisible="not truder_check_out_photo">
+                            <field name="truder_check_out_photo" widget="image" options="{'size': [280, 280]}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_truder_camera_attendance" model="ir.actions.act_window">
+        <field name="name">📸 سجل البصمات المصورة بالكاميرا</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('truder_event_id', '!=', False)]</field>
+        <field name="context">{'group_by': ['employee_id'], 'form_view_ref': 'truder_saas_connector.view_truder_attendance_camera_form'}</field>
+    </record>
+</odoo>
