@@ -2,20 +2,29 @@
 {'name': 'Truder SaaS Enterprise ERP Connector (Employee 360 & Camera Biometrics)',
  'summary': 'Employee 360, 2-Way Org Hierarchy, Loans, Asset & Financial Custody, Tasks, Leaves & '
             'Camera Biometrics',
- 'description': '\n'
-                'Truder SaaS Official Odoo ERP Connector (v16.0.2.9.0)\n'
-                '=========================================================\n'
-                '- Employee 360 Profile inside hr.employee (Smart Buttons & Dedicated Tabs per '
-                'Employee)\n'
-                '- Camera Selfie Verification (Check-in & Check-out Photos) + Google Maps GPS Pin\n'
-                '- Strict Separation: Daily Leaves (in Days) vs. Hourly Permissions & Punch '
+ 'description': 'Truder SaaS Official Enterprise ERP Connector\n'
+                '=============================================\n'
+                'Bi-directional cloud integration between Odoo ERP (15.0 - 19.0) and Truder SaaS '
+                'smart mobile HR & attendance apps (iOS, Android, Huawei).\n'
+                '\n'
+                'Key Features:\n'
+                '- Camera Selfie Biometrics (Check-in & Check-out Photo Verification) + Google '
+                'Maps GPS Geofencing\n'
+                '- Employee 360 Workspace inside hr.employee (Smart Buttons & Dedicated Tabs)\n'
+                '- Strict Policy Separation: Daily Leaves (in Days) vs. Hourly Permissions & Punch '
                 'Excuses (in Hours)\n'
-                '- Bi-Directional Cloud Approval Sync & Zero-Trust HMAC-SHA256 Security\n'
-                '    ',
+                '- Employee Loans, Financial Advances, Asset/Cash Custody, Assigned Tasks & 2-Way '
+                'Org Hierarchy\n'
+                '- Zero-Trust Dual-Credential Authentication (Access Key + HMAC-SHA256 Signature) '
+                '& Automated Cron Sync\n'
+                '\n'
+                'Note: Free connector module. Requires an active subscription account at '
+                'https://trudersaas.com.\n'
+                'Support: support@trudersaas.com | https://trudersaas.com\n',
  'author': 'Truder Technologies LLC',
  'website': 'https://trudersaas.com',
  'category': 'Human Resources/Attendances',
- 'version': '16.0.2.9.2',
+ 'version': '16.0.2.9.3',
  'license': 'OPL-1',
  'depends': ['base', 'hr', 'hr_attendance', 'resource'],
  'data': ['security/truder_security.xml',
@@ -30,7 +39,11 @@
           'views/hr_employee_And_attendance_views.xml',
           'views/truder_enterprise_engines_views.xml',
           'views/truder_menus.xml'],
- 'images': ['static/description/banner.png'],
+ 'images': ['static/description/banner.png',
+            'static/description/hero_architecture.png',
+            'static/description/feature_biometrics.png',
+            'static/description/feature_emp360.png',
+            'static/description/feature_leaves_security.png'],
  'installable': True,
  'application': True,
  'auto_install': False}
